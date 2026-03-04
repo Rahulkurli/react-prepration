@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React Interview Prep — Deep Dive</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #00e5ff;
+    --accent2: #ff6b35;
+    --accent3: #a855f7;
+    --text: #e8e8f0;
+    --muted: #666680;
+    --green: #00ff88;
+    --yellow: #ffd700;
+    --red: #ff4757;
+    --tag-bg: #1e1e2e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1e 50%, #0a0a0f 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #000;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .header-stats {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 20px;
+    color: var(--text);
+  }
+
+  .stat-pill span { color: var(--accent); }
+
+  /* LAYOUT */
+  .app {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 1.5rem 0;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+  }
+
+  .sidebar-section {
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-label {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 1.5rem 0.5rem;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .topic-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 1.5rem;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    text-align: left;
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+  }
+
+  .topic-btn:hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .topic-btn.active {
+    background: linear-gradient(90deg, rgba(0,229,255,0.1) 0%, transparent 100%);
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .topic-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .topic-btn.active .topic-dot { background: var(--accent); }
+
+  .diff-badge {
+    margin-left: auto;
+    font-size: 0.6rem;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+  }
+
+  .diff-basic { background: rgba(0,255,136,0.15); color: var(--green); }
+  .diff-inter { background: rgba(255,215,0,0.15); color: var(--yellow); }
+  .diff-adv   { background: rgba(255,71,87,0.15); color: var(--red); }
+
+  /* MAIN CONTENT */
+  .main {
+    overflow-y: auto;
+    padding: 2.5rem 3rem;
+    max-width: 900px;
+  }
+
+  /* SEARCH BAR */
+  .search-bar {
+    position: relative;
+    margin-bottom: 2.5rem;
+  }
+
+  .search-bar input {
+    width: 100%;
+    padding: 14px 20px 14px 48px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar input:focus { border-color: var(--accent); }
+
+  .search-bar input::placeholder { color: var(--muted); }
+
+  .search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  /* TOPIC HEADER */
+  .topic-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topic-category {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 0.5rem;
+  }
+
+  .topic-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 0.8rem;
+  }
+
+  .topic-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 600px;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Q&A CARDS */
+  .qa-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .qa-card:hover { border-color: var(--accent2); }
+
+  .qa-question {
+    padding: 1.2rem 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    user-select: none;
+  }
+
+  .q-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent2);
+    background: rgba(255,107,53,0.1);
+    border: 1px solid rgba(255,107,53,0.2);
+    padding: 2px 8px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .q-text {
+    font-size: 1rem;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .q-toggle {
+    font-size: 1.2rem;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: transform 0.3s;
+    margin-top: 2px;
+  }
+
+  .qa-card.open .q-toggle { transform: rotate(45deg); color: var(--accent); }
+
+  .qa-answer {
+    display: none;
+    padding: 0 1.5rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .qa-card.open .qa-answer { display: block; }
+
+  .answer-section {
+    padding-top: 1.2rem;
+  }
+
+  .answer-section p {
+    color: #c0c0d0;
+    font-size: 0.92rem;
+    margin-bottom: 1rem;
+    line-height: 1.75;
+  }
+
+  .answer-section strong { color: var(--text); }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #0d0d17;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent3);
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #c9d1d9;
+  }
+
+  .code-block .kw  { color: #ff79c6; }
+  .code-block .fn  { color: #50fa7b; }
+  .code-block .str { color: #f1fa8c; }
+  .code-block .cm  { color: #6272a4; font-style: italic; }
+  .code-block .var { color: #8be9fd; }
+  .code-block .tag-name { color: #ff79c6; }
+  .code-block .attr { color: #50fa7b; }
+  .code-block .val { color: #f1fa8c; }
+
+  /* CALLOUT BOXES */
+  .callout {
+    padding: 1rem 1.2rem;
+    border-radius: 8px;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+  }
+
+  .callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+  .callout-tip    { background: rgba(0,255,136,0.07); border: 1px solid rgba(0,255,136,0.2); }
+  .callout-warn   { background: rgba(255,215,0,0.07); border: 1px solid rgba(255,215,0,0.2); }
+  .callout-danger { background: rgba(255,71,87,0.07);  border: 1px solid rgba(255,71,87,0.2); }
+  .callout-info   { background: rgba(0,229,255,0.07);  border: 1px solid rgba(0,229,255,0.2); }
+
+  .callout-tip    .callout-icon { color: var(--green); }
+  .callout-warn   .callout-icon { color: var(--yellow); }
+  .callout-danger .callout-icon { color: var(--red); }
+  .callout-info   .callout-icon { color: var(--accent); }
+
+  .callout p { color: var(--text); margin: 0; line-height: 1.6; }
+
+  /* COMPARISON TABLE */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.85rem;
+  }
+
+  .compare-table th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    text-align: left;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .compare-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: #b0b0c0;
+    vertical-align: top;
+  }
+
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* QUIZ SECTION */
+  .quiz-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+  }
+
+  .quiz-q {
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  .quiz-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .quiz-opt {
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    color: var(--muted);
+    text-align: left;
+    transition: all 0.2s;
+  }
+
+  .quiz-opt:hover { border-color: var(--accent); color: var(--text); }
+  .quiz-opt.correct { background: rgba(0,255,136,0.1); border-color: var(--green); color: var(--green); }
+  .quiz-opt.wrong   { background: rgba(255,71,87,0.1);  border-color: var(--red);   color: var(--red); }
+
+  .quiz-feedback { font-size: 0.85rem; padding: 8px 12px; border-radius: 6px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(0,255,136,0.1); color: var(--green); }
+  .quiz-feedback.wrong   { background: rgba(255,71,87,0.1);  color: var(--red); }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .progress-label { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+  .progress-bar-bg { flex: 1; height: 6px; background: var(--border); border-radius: 3px; }
+  .progress-bar-fill { height: 6px; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 3px; transition: width 0.4s; }
+  .progress-pct { font-family: 'Space Mono', monospace; font-size: 0.8rem; color: var(--accent); white-space: nowrap; }
+
+  /* SEARCH RESULTS */
+  .search-results-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+
+  .no-results .nr-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .no-results p { font-size: 0.95rem; }
+
+  /* DIVIDER */
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  @media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main { padding: 1.5rem; }
+    .header-stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚛</div>
+    React<span>Prep</span>
+  </div>
+  <div class="header-stats">
+    <span class="stat-pill">Topics: <span id="stat-topics">0</span></span>
+    <span class="stat-pill">Questions: <span id="stat-qs">0</span></span>
+    <span class="stat-pill">Score: <span id="stat-score">0%</span></span>
+  </div>
+</header>
+
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+// ===== DATA =====
+const topics = [
+  {
+    id: "fundamentals",
+    title: "React Fundamentals",
+    category: "Core",
+    diff: "basic",
+    desc: "JSX, components, props, state — the building blocks every React developer must master.",
+    tags: ["JSX", "Components", "Props", "State", "Rendering"],
+    questions: [
+      {
+        q: "What is JSX and how does it work under the hood?",
+        a: `<p>JSX (JavaScript XML) is a syntax extension for JavaScript that allows writing HTML-like code inside JavaScript files. It is NOT valid JavaScript — it gets transpiled by Babel into <strong>React.createElement()</strong> calls.</p>
+        <div class="code-block">
+<span class="cm">// JSX you write:</span>
+<span class="kw">const</span> <span class="var">el</span> = <span class="tag-name">&lt;h1</span> <span class="attr">className</span>=<span class="val">"title"</span><span class="tag-name">&gt;</span>Hello<span class="tag-name">&lt;/h1&gt;</span>;
+
+<span class="cm">// What Babel produces:</span>
+<span class="kw">const</span> <span class="var">el</span> = React.<span class="fn">createElement</span>(<span class="str">"h1"</span>, { className: <span class="str">"title"</span> }, <span class="str">"Hello"</span>);
+</div>
+        <p>JSX also supports embedding expressions with <code>{}</code>, spreading props, and using fragments (<code>&lt;&gt;&lt;/&gt;</code>) to avoid unnecessary wrapper divs.</p>
+        <div class="callout callout-tip"><span class="callout-icon">💡</span><p><strong>Interview tip:</strong> Mention that JSX is syntactic sugar, explain createElement, and note that React 17+ introduced automatic JSX transform — no need to import React in every file.</p></div>`,
+        quiz: { q: "What does JSX compile to?", opts: ["HTML string", "React.createElement()", "document.createElement()", "Virtual DOM directly"], ans: 1 }
+      },
+      {
+        q: "Explain the difference between state and props.",
+        a: `<p><strong>Props</strong> are inputs passed from parent to child — they are <em>read-only</em> and the child should never mutate them. <strong>State</strong> is data managed inside a component — it is mutable via setState/useState and triggers re-renders when changed.</p>
+        <table class="compare-table">
+          <tr><th>Aspect</th><th>Props</th><th>State</th></tr>
+          <tr><td>Ownership</td><td>Parent controls</td><td>Component controls</td></tr>
+          <tr><td>Mutability</td><td>Read-only</td><td>Mutable via setter</td></tr>
+          <tr><td>Re-render</td><td>Parent re-render</td><td>setState triggers it</td></tr>
+          <tr><td>Default value</td><td>defaultProps / defaults</td><td>useState(initialVal)</td></tr>
+        </table>
+        <div class="callout callout-warn"><span class="callout-icon">⚠️</span><p>Never mutate state directly: <code>state.count++</code> won't trigger a re-render. Always use <code>setState</code> or the setter from <code>useState</code>.</p></div>`,
+        quiz: { q: "Which statement is true about props?", opts: ["They can be mutated by the child", "They are managed inside the component", "They are passed from parent to child", "They always cause re-renders"], ans: 2 }
+      },
+      {
+        q: "What is the Virtual DOM and how does React's reconciliation work?",
+        a: `<p>The <strong>Virtual DOM</strong> is a lightweight JavaScript representation of the real DOM tree kept in memory. When state/props change, React builds a new Virtual DOM tree, diffs it against the previous one (using the <strong>diffing algorithm</strong>), and applies only the minimal set of changes to the real DOM.</p>
+        <p>React's diffing has two key heuristics:</p>
+        <p>1. <strong>Elements of different types</strong> produce different trees — React tears down the old and builds new.</p>
+        <p>2. <strong>Keys</strong> help React identify list items that moved, were added, or removed without re-creating them unnecessarily.</p>
+        <div class="code-block">
+<span class="cm">// ✅ Stable keys from data</span>
+{items.<span class="fn">map</span>(item =&gt; (
+  <span class="tag-name">&lt;Item</span> <span class="attr">key</span>=<span class="val">{item.id}</span> <span class="attr">data</span>=<span class="val">{item}</span> <span class="tag-name">/&gt;</span>
+))}
+
+<span class="cm">// ❌ Avoid index as key when list can reorder</span>
+{items.<span class="fn">map</span>((item, i) =&gt; <span class="tag-name">&lt;Item</span> <span class="attr">key</span>=<span class="val">{i}</span> <span class="tag-name">/&gt;</span>)}
+</div>
+        <div class="callout callout-info"><span class="callout-icon">ℹ️</span><p>React 18 introduced <strong>concurrent rendering</strong> — React can pause, interrupt, and resume work, making UI more responsive.</p></div>`,
+        quiz: { q: "What is the purpose of 'key' prop in lists?", opts: ["Styling elements uniquely", "Help React identify changed items in reconciliation", "Improve CSS specificity", "Pass data to child"], ans: 1 }
+      },
+      {
+        q: "What are controlled vs uncontrolled components?",
+        a: `<p>In <strong>controlled components</strong>, form data is handled by React state — the input's value is driven by state and changes only through event handlers. React is the single source of truth.</p>
+        <p>In <strong>uncontrolled components</strong>, form data is handled by the DOM itself — you use a <code>ref</code> to access the value only when needed (e.g., on submit).</p>
+        <div class="code-block">
+<span class="cm">// Controlled</span>
+<span class="kw">const</span> [val, setVal] = <span class="fn">useState</span>(<span class="str">""</span>);
+<span class="tag-name">&lt;input</span> <span class="attr">value</span>=<span class="val">{val}</span> <span class="attr">onChange</span>=<span class="val">{e => setVal(e.target.value)}</span> <span class="tag-name">/&gt;</span>
+
+<span class="cm">// Uncontrolled</span>
+<span class="kw">const</span> <span class="var">ref</span> = <span class="fn">useRef</span>();
+<span class="tag-name">&lt;input</span> <span class="attr">ref</span>=<span class="val">{ref}</span> <span class="attr">defaultValue</span>=<span class="val">"initial"</span> <span class="tag-name">/&gt;</span>
+<span class="cm">// Access: ref.current.value</span>
+</div>
+        <p>Controlled components give you instant validation, conditional disable, and formatted input. Uncontrolled is simpler for quick forms or when integrating non-React libraries.</p>`
+      }
+    ]
+  },
+  {
+    id: "hooks",
+    title: "React Hooks",
+    category: "Core",
+    diff: "inter",
+    desc: "Deep mastery of useState, useEffect, useRef, useMemo, useCallback, useContext, and custom hooks.",
+    tags: ["useState", "useEffect", "useRef", "useMemo", "useCallback", "Custom Hooks"],
+    questions: [
+      {
+        q: "Explain useEffect — its dependencies and cleanup.",
+        a: `<p><code>useEffect</code> lets you perform side effects in function components (data fetching, subscriptions, DOM mutations). It runs <em>after</em> the browser paints.</p>
+        <div class="code-block">
+<span class="fn">useEffect</span>(() =&gt; {
+  <span class="cm">// Effect runs here</span>
+  <span class="kw">const</span> <span class="var">sub</span> = <span class="fn">subscribe</span>(userId);
+
+  <span class="kw">return</span> () =&gt; {
+    <span class="cm">// Cleanup: runs before next effect or unmount</span>
+    <span class="var">sub</span>.<span class="fn">unsubscribe</span>();
+  };
+}, [userId]); <span class="cm">// Re-run when userId changes</span>
+</div>
+        <table class="compare-table">
+          <tr><th>Deps Array</th><th>Behaviour</th></tr>
+          <tr><td>Omitted</td><td>Runs after every render</td></tr>
+          <tr><td><code>[]</code></td><td>Runs once on mount</td></tr>
+          <tr><td><code>[a, b]</code></td><td>Runs when a or b changes</td></tr>
+        </table>
+        <div class="callout callout-danger"><span class="callout-icon">🚨</span><p>Common bug: async functions inside useEffect must not return a Promise directly. Wrap the async call inside a named function and call it.</p></div>
+        <div class="code-block">
+<span class="cm">// ✅ Correct async pattern</span>
+<span class="fn">useEffect</span>(() =&gt; {
+  <span class="kw">const</span> <span class="fn">fetchData</span> = <span class="kw">async</span> () =&gt; {
+    <span class="kw">const</span> <span class="var">res</span> = <span class="kw">await</span> <span class="fn">fetch</span>(url);
+    <span class="fn">setData</span>(<span class="kw">await</span> <span class="var">res</span>.<span class="fn">json</span>());
+  };
+  <span class="fn">fetchData</span>();
+}, [url]);
+</div>`,
+        quiz: { q: "When does useEffect with [] run?", opts: ["Every render", "Only on mount", "Only on unmount", "Never"], ans: 1 }
+      },
+      {
+        q: "What is the difference between useMemo and useCallback?",
+        a: `<p>Both are optimization hooks that memoize values across renders:</p>
+        <p><strong>useMemo</strong> memoizes the <em>result</em> of a computation — it returns a cached value.</p>
+        <p><strong>useCallback</strong> memoizes the <em>function reference itself</em> — it returns a stable function.</p>
+        <div class="code-block">
+<span class="cm">// useMemo — cache expensive calculation result</span>
+<span class="kw">const</span> <span class="var">sorted</span> = <span class="fn">useMemo</span>(
+  () =&gt; [...items].<span class="fn">sort</span>((a, b) =&gt; a.val - b.val),
+  [items]
+);
+
+<span class="cm">// useCallback — stable function reference</span>
+<span class="kw">const</span> <span class="var">handleClick</span> = <span class="fn">useCallback</span>(
+  () =&gt; <span class="fn">doSomething</span>(id),
+  [id]
+);
+</div>
+        <p><code>useCallback(fn, deps)</code> is equivalent to <code>useMemo(() => fn, deps)</code>.</p>
+        <div class="callout callout-warn"><span class="callout-icon">⚠️</span><p>Don't over-memoize! Both hooks have overhead. Only use them when: (1) a computation is genuinely expensive, or (2) a function is passed to a memoized child component.</p></div>`,
+        quiz: { q: "useCallback returns a memoized…", opts: ["value", "component", "function reference", "state"], ans: 2 }
+      },
+      {
+        q: "How do you build a custom hook? Give an example.",
+        a: `<p>A custom hook is simply a JavaScript function whose name starts with <strong>use</strong> and that calls other hooks inside it. It lets you extract and reuse stateful logic across components.</p>
+        <div class="code-block">
+<span class="cm">// Custom hook: useFetch</span>
+<span class="kw">function</span> <span class="fn">useFetch</span>(url) {
+  <span class="kw">const</span> [data, setData] = <span class="fn">useState</span>(<span class="kw">null</span>);
+  <span class="kw">const</span> [loading, setLoading] = <span class="fn">useState</span>(<span class="kw">true</span>);
+  <span class="kw">const</span> [error, setError] = <span class="fn">useState</span>(<span class="kw">null</span>);
+
+  <span class="fn">useEffect</span>(() =&gt; {
+    <span class="fn">setLoading</span>(<span class="kw">true</span>);
+    <span class="fn">fetch</span>(url)
+      .<span class="fn">then</span>(r =&gt; r.<span class="fn">json</span>())
+      .<span class="fn">then</span>(setData)
+      .<span class="fn">catch</span>(setError)
+      .<span class="fn">finally</span>(() =&gt; <span class="fn">setLoading</span>(<span class="kw">false</span>));
+  }, [url]);
+
+  <span class="kw">return</span> { data, loading, error };
+}
+
+<span class="cm">// Usage:</span>
+<span class="kw">const</span> { data, loading } = <span class="fn">useFetch</span>(<span class="str">"/api/users"</span>);
+</div>
+        <div class="callout callout-tip"><span class="callout-icon">💡</span><p>Custom hooks don't share state between components — each call creates its own isolated state. They share logic, not state.</p></div>`
+      },
+      {
+        q: "What is useRef and when should you use it?",
+        a: `<p><code>useRef</code> returns a mutable object <code>{ current: value }</code> that persists across renders. Mutating <code>.current</code> does <strong>NOT</strong> trigger a re-render — this is the key distinction from state.</p>
+        <p><strong>Main use cases:</strong></p>
+        <p>1. <strong>DOM access</strong> — focusing an input, measuring dimensions, integrating with third-party libs.</p>
+        <p>2. <strong>Storing mutable values</strong> — timers, previous values, flags that shouldn't cause re-renders.</p>
+        <div class="code-block">
+<span class="cm">// 1. DOM access</span>
+<span class="kw">const</span> <span class="var">inputRef</span> = <span class="fn">useRef</span>(<span class="kw">null</span>);
+<span class="tag-name">&lt;input</span> <span class="attr">ref</span>=<span class="val">{inputRef}</span> <span class="tag-name">/&gt;</span>
+<span class="var">inputRef</span>.current.<span class="fn">focus</span>(); <span class="cm">// programmatic focus</span>
+
+<span class="cm">// 2. Storing previous value without re-render</span>
+<span class="kw">const</span> <span class="var">prevCount</span> = <span class="fn">useRef</span>(count);
+<span class="fn">useEffect</span>(() =&gt; {
+  <span class="var">prevCount</span>.current = count;
+}, [count]);
+</div>`
+      }
+    ]
+  },
+  {
+    id: "performance",
+    title: "Performance Optimization",
+    category: "Advanced",
+    diff: "adv",
+    desc: "React.memo, lazy loading, code splitting, profiling, and avoiding unnecessary renders.",
+    tags: ["React.memo", "Lazy", "Suspense", "Code Splitting", "Profiler"],
+    questions: [
+      {
+        q: "What is React.memo and when should you use it?",
+        a: `<p><code>React.memo</code> is a Higher Order Component that wraps a component and prevents re-renders if the props haven't changed (shallow equality check).</p>
+        <div class="code-block">
+<span class="kw">const</span> <span class="var">ExpensiveList</span> = <span class="var">React</span>.<span class="fn">memo</span>(<span class="kw">function</span> <span class="fn">ExpensiveList</span>({ items }) {
+  <span class="cm">// Only re-renders if 'items' reference changes</span>
+  <span class="kw">return</span> <span class="tag-name">&lt;ul&gt;</span>{items.<span class="fn">map</span>(i =&gt; <span class="tag-name">&lt;li</span> <span class="attr">key</span>=<span class="val">{i.id}</span><span class="tag-name">&gt;</span>{i.name}<span class="tag-name">&lt;/li&gt;</span>)}<span class="tag-name">&lt;/ul&gt;</span>;
+});
+
+<span class="cm">// Custom comparison function</span>
+<span class="var">React</span>.<span class="fn">memo</span>(Component, (prevProps, nextProps) =&gt; {
+  <span class="kw">return</span> prevProps.id === nextProps.id; <span class="cm">// return true = skip re-render</span>
+});
+</div>
+        <div class="callout callout-warn"><span class="callout-icon">⚠️</span><p>React.memo only does a shallow comparison. If you pass objects/arrays created inline, the reference changes every render and memo provides no benefit — combine with useMemo/useCallback.</p></div>`,
+        quiz: { q: "React.memo prevents re-renders when…", opts: ["State changes", "Props are shallowly equal", "useEffect runs", "Context changes"], ans: 1 }
+      },
+      {
+        q: "Explain lazy loading and Suspense in React.",
+        a: `<p><code>React.lazy()</code> lets you dynamically import a component — the bundle is split at that point and only loaded when the component is first rendered. <code>Suspense</code> displays a fallback UI while the lazy component loads.</p>
+        <div class="code-block">
+<span class="kw">import</span> { lazy, Suspense } <span class="kw">from</span> <span class="str">"react"</span>;
+
+<span class="kw">const</span> <span class="var">Dashboard</span> = <span class="fn">lazy</span>(() =&gt; <span class="fn">import</span>(<span class="str">"./Dashboard"</span>));
+
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">return</span> (
+    <span class="tag-name">&lt;Suspense</span> <span class="attr">fallback</span>=<span class="val">{&lt;Spinner /&gt;}</span><span class="tag-name">&gt;</span>
+      <span class="tag-name">&lt;Dashboard</span> <span class="tag-name">/&gt;</span>
+    <span class="tag-name">&lt;/Suspense&gt;</span>
+  );
+}
+</div>
+        <p>React 18 extended Suspense to support data fetching (with frameworks like Next.js / React Query), not just lazy imports.</p>
+        <div class="callout callout-tip"><span class="callout-icon">💡</span><p>For route-level code splitting, combine <code>React.lazy</code> with React Router — each route's component becomes its own chunk, dramatically reducing initial bundle size.</p></div>`
+      },
+      {
+        q: "How do you identify and fix performance issues in React?",
+        a: `<p>The toolkit for diagnosing React performance:</p>
+        <p><strong>1. React DevTools Profiler</strong> — records renders, shows which components re-rendered and why, flame chart for render times.</p>
+        <p><strong>2. Why Did You Render</strong> — library that logs avoidable re-renders to the console.</p>
+        <p><strong>3. Chrome Performance tab</strong> — identify long tasks, layout thrashing, paint times.</p>
+        <p>Common fixes:</p>
+        <p>• Wrap expensive child components with <code>React.memo</code></p>
+        <p>• Stabilize callback references with <code>useCallback</code></p>
+        <p>• Memoize derived data with <code>useMemo</code></p>
+        <p>• Move state down to the component that needs it (avoid prop drilling + global re-renders)</p>
+        <p>• Virtualize long lists with <code>react-window</code> or <code>react-virtual</code></p>
+        <div class="callout callout-info"><span class="callout-icon">ℹ️</span><p>React 18's automatic batching batches state updates across async events, reducing renders. React Compiler (v19) will auto-memoize components — less manual optimization needed.</p></div>`
+      }
+    ]
+  },
+  {
+    id: "stateManagement",
+    title: "State Management",
+    category: "Architecture",
+    diff: "inter",
+    desc: "Context API, Redux, Zustand, and patterns for scalable state architecture.",
+    tags: ["Context", "Redux", "Zustand", "Jotai", "State Patterns"],
+    questions: [
+      {
+        q: "When should you use Context API vs a state management library?",
+        a: `<p>The <strong>Context API</strong> is built into React and great for low-frequency, global data like theme, locale, auth user, or feature flags. It is not optimised for high-frequency updates — every consumer re-renders when context changes.</p>
+        <p>Use a <strong>state management library</strong> (Redux, Zustand, Jotai) when:</p>
+        <p>• Multiple unrelated components need to read and write shared state</p>
+        <p>• You need time-travel debugging or middleware (logging, async actions)</p>
+        <p>• You have frequent granular updates (e.g., live data, counters)</p>
+        <p>• Derived/computed state from multiple sources is needed</p>
+        <table class="compare-table">
+          <tr><th>Tool</th><th>Best For</th><th>Bundle Size</th></tr>
+          <tr><td>Context</td><td>Infrequent global data</td><td>0 (built-in)</td></tr>
+          <tr><td>Redux Toolkit</td><td>Complex apps, teams, devtools</td><td>~50kb</td></tr>
+          <tr><td>Zustand</td><td>Simple-medium, minimal boilerplate</td><td>~3kb</td></tr>
+          <tr><td>Jotai</td><td>Atomic fine-grained state</td><td>~5kb</td></tr>
+        </table>`,
+        quiz: { q: "Context API causes re-render on every…", opts: ["prop change", "DOM update", "context value change", "useEffect call"], ans: 2 }
+      },
+      {
+        q: "Explain Redux Toolkit's core concepts: slice, thunk, selector.",
+        a: `<p><strong>Slice</strong> — a collection of Redux reducer logic and actions for a single feature. Created with <code>createSlice</code>.</p>
+        <p><strong>Thunk</strong> — middleware for async logic. <code>createAsyncThunk</code> generates pending/fulfilled/rejected action creators automatically.</p>
+        <p><strong>Selector</strong> — a function that reads from the store. Use <code>createSelector</code> (from Reselect) for memoized derived data.</p>
+        <div class="code-block">
+<span class="cm">// Slice</span>
+<span class="kw">const</span> <span class="var">counterSlice</span> = <span class="fn">createSlice</span>({
+  name: <span class="str">"counter"</span>,
+  initialState: { value: 0 },
+  reducers: {
+    increment: state =&gt; { state.value += 1; }, <span class="cm">// Immer allows mutation</span>
+  },
+  extraReducers: builder =&gt; {
+    builder.<span class="fn">addCase</span>(fetchUser.<span class="fn">fulfilled</span>, (state, action) =&gt; {
+      state.user = action.payload;
+    });
+  }
+});
+
+<span class="cm">// Thunk</span>
+<span class="kw">const</span> <span class="var">fetchUser</span> = <span class="fn">createAsyncThunk</span>(<span class="str">"user/fetch"</span>, <span class="kw">async</span> (id) =&gt; {
+  <span class="kw">const</span> <span class="var">res</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">\`/api/users/\${id}\`</span>);
+  <span class="kw">return</span> <span class="var">res</span>.<span class="fn">json</span>();
+});
+</div>`
+      }
+    ]
+  },
+  {
+    id: "patterns",
+    title: "Design Patterns",
+    category: "Architecture",
+    diff: "adv",
+    desc: "HOCs, render props, compound components, and modern composition patterns.",
+    tags: ["HOC", "Render Props", "Compound Components", "Portals", "Error Boundaries"],
+    questions: [
+      {
+        q: "What is a Higher-Order Component (HOC) and what are its trade-offs?",
+        a: `<p>A HOC is a function that takes a component and returns a new component with added behaviour — it's a pattern for cross-cutting concerns (auth guards, logging, theming).</p>
+        <div class="code-block">
+<span class="kw">function</span> <span class="fn">withAuth</span>(WrappedComponent) {
+  <span class="kw">return function</span> <span class="fn">AuthGuard</span>(props) {
+    <span class="kw">const</span> { isLoggedIn } = <span class="fn">useAuth</span>();
+    <span class="kw">if</span> (!isLoggedIn) <span class="kw">return</span> <span class="tag-name">&lt;Redirect</span> <span class="attr">to</span>=<span class="val">"/login"</span> <span class="tag-name">/&gt;</span>;
+    <span class="kw">return</span> <span class="tag-name">&lt;WrappedComponent</span> <span class="tag-name">{...props}</span> <span class="tag-name">/&gt;</span>;
+  };
+}
+
+<span class="kw">const</span> <span class="var">ProtectedPage</span> = <span class="fn">withAuth</span>(Dashboard);
+</div>
+        <p><strong>Trade-offs:</strong></p>
+        <p>✅ Reusable cross-cutting logic, no changes to wrapped component</p>
+        <p>❌ Prop name collisions, "wrapper hell" when stacked, harder to debug (component name lost)</p>
+        <div class="callout callout-tip"><span class="callout-icon">💡</span><p>In modern React, custom hooks largely replace HOCs — they provide the same code reuse without wrapper components.</p></div>`,
+        quiz: { q: "HOC is a function that accepts a component and returns…", opts: ["a hook", "JSX directly", "a new enhanced component", "a ref"], ans: 2 }
+      },
+      {
+        q: "What are Error Boundaries and how do they work?",
+        a: `<p>Error Boundaries are class components that catch JavaScript errors anywhere in their child tree, log them, and display a fallback UI instead of crashing the whole app.</p>
+        <div class="code-block">
+<span class="kw">class</span> <span class="fn">ErrorBoundary</span> <span class="kw">extends</span> Component {
+  state = { hasError: <span class="kw">false</span> };
+
+  <span class="kw">static</span> <span class="fn">getDerivedStateFromError</span>(error) {
+    <span class="kw">return</span> { hasError: <span class="kw">true</span> }; <span class="cm">// update state to show fallback</span>
+  }
+
+  <span class="fn">componentDidCatch</span>(error, info) {
+    <span class="fn">logToService</span>(error, info.componentStack);
+  }
+
+  <span class="fn">render</span>() {
+    <span class="kw">if</span> (<span class="kw">this</span>.state.hasError) <span class="kw">return</span> <span class="tag-name">&lt;h2&gt;</span>Something went wrong.<span class="tag-name">&lt;/h2&gt;</span>;
+    <span class="kw">return this</span>.props.children;
+  }
+}
+</div>
+        <div class="callout callout-warn"><span class="callout-icon">⚠️</span><p>Error Boundaries do NOT catch: async errors (setTimeout, promises), event handler errors, or server-side rendering errors. Only render-time errors are caught.</p></div>`
+      },
+      {
+        q: "Explain the Compound Component pattern.",
+        a: `<p>Compound Components let you build expressive APIs like <code>&lt;Select&gt;&lt;Option /&gt;&lt;/Select&gt;</code> — components that work together implicitly sharing state via Context, without explicit prop drilling.</p>
+        <div class="code-block">
+<span class="kw">const</span> <span class="var">TabCtx</span> = <span class="fn">createContext</span>();
+
+<span class="kw">function</span> <span class="fn">Tabs</span>({ children }) {
+  <span class="kw">const</span> [active, setActive] = <span class="fn">useState</span>(0);
+  <span class="kw">return</span> (
+    <span class="tag-name">&lt;TabCtx.Provider</span> <span class="attr">value</span>=<span class="val">{{ active, setActive }}</span><span class="tag-name">&gt;</span>
+      {children}
+    <span class="tag-name">&lt;/TabCtx.Provider&gt;</span>
+  );
+}
+
+<span class="fn">Tabs</span>.Tab = <span class="kw">function</span>({ index, children }) {
+  <span class="kw">const</span> { active, setActive } = <span class="fn">useContext</span>(TabCtx);
+  <span class="kw">return</span> (
+    <span class="tag-name">&lt;button</span>
+      <span class="attr">onClick</span>=<span class="val">{() => setActive(index)}</span>
+      <span class="attr">className</span>=<span class="val">{active === index ? "active" : ""}</span>
+    <span class="tag-name">&gt;</span>{children}<span class="tag-name">&lt;/button&gt;</span>
+  );
+};
+
+<span class="cm">// Usage:</span>
+<span class="tag-name">&lt;Tabs&gt;</span>
+  <span class="tag-name">&lt;Tabs.Tab</span> <span class="attr">index</span>=<span class="val">{0}</span><span class="tag-name">&gt;</span>Home<span class="tag-name">&lt;/Tabs.Tab&gt;</span>
+  <span class="tag-name">&lt;Tabs.Tab</span> <span class="attr">index</span>=<span class="val">{1}</span><span class="tag-name">&gt;</span>About<span class="tag-name">&lt;/Tabs.Tab&gt;</span>
+<span class="tag-name">&lt;/Tabs&gt;</span>
+</div>`
+      }
+    ]
+  },
+  {
+    id: "lifecycle",
+    title: "Component Lifecycle",
+    category: "Core",
+    diff: "inter",
+    desc: "Mapping class lifecycle methods to hooks, mount/update/unmount phases.",
+    tags: ["Mounting", "Updating", "Unmounting", "getDerivedStateFromProps", "Hooks"],
+    questions: [
+      {
+        q: "How do React lifecycle methods map to hooks?",
+        a: `<p>React hooks allow function components to replicate all class lifecycle behaviour:</p>
+        <table class="compare-table">
+          <tr><th>Class Method</th><th>Hook Equivalent</th></tr>
+          <tr><td>constructor</td><td>useState(initialValue)</td></tr>
+          <tr><td>componentDidMount</td><td>useEffect(() => {…}, [])</td></tr>
+          <tr><td>componentDidUpdate</td><td>useEffect(() => {…}, [deps])</td></tr>
+          <tr><td>componentWillUnmount</td><td>useEffect(() => { return cleanup }, [])</td></tr>
+          <tr><td>shouldComponentUpdate</td><td>React.memo / useMemo</td></tr>
+          <tr><td>getDerivedStateFromProps</td><td>useState + computed value in render</td></tr>
+          <tr><td>getSnapshotBeforeUpdate</td><td>useLayoutEffect (partial)</td></tr>
+          <tr><td>componentDidCatch</td><td>No hook — still needs class ErrorBoundary</td></tr>
+        </table>
+        <div class="callout callout-info"><span class="callout-icon">ℹ️</span><p><code>useLayoutEffect</code> fires synchronously after DOM mutations but before the browser paints — use it for DOM measurements or preventing flicker. Prefer <code>useEffect</code> otherwise.</p></div>`,
+        quiz: { q: "Which hook maps to componentDidMount?", opts: ["useState([])", "useEffect(() => {}, [])", "useRef(null)", "useLayoutEffect"], ans: 1 }
+      }
+    ]
+  },
+  {
+    id: "concurrent",
+    title: "React 18 & Concurrent",
+    category: "Advanced",
+    diff: "adv",
+    desc: "Concurrent rendering, automatic batching, Transitions, useDeferredValue, and Streaming SSR.",
+    tags: ["Concurrent Mode", "startTransition", "useDeferredValue", "Suspense", "React 18"],
+    questions: [
+      {
+        q: "What is startTransition and useDeferredValue?",
+        a: `<p>Both are React 18 APIs for marking state updates as <strong>non-urgent</strong>, keeping the UI responsive during heavy renders.</p>
+        <p><strong>startTransition</strong> — wrap state updates that can be interrupted. React renders the current state first, then the transition update.</p>
+        <div class="code-block">
+<span class="kw">import</span> { startTransition } <span class="kw">from</span> <span class="str">"react"</span>;
+
+<span class="kw">function</span> <span class="fn">handleInput</span>(e) {
+  <span class="fn">setInput</span>(e.target.value);         <span class="cm">// urgent: show input immediately</span>
+  <span class="fn">startTransition</span>(() =&gt; {
+    <span class="fn">setResults</span>(<span class="fn">filterList</span>(e.target.value)); <span class="cm">// deferrable: heavy filter</span>
+  });
+}
+</div>
+        <p><strong>useDeferredValue</strong> — defer updating a specific value derived from props/state.</p>
+        <div class="code-block">
+<span class="kw">const</span> <span class="var">deferred</span> = <span class="fn">useDeferredValue</span>(searchQuery);
+<span class="cm">// deferred lags behind searchQuery — previous value shown while new renders</span>
+</div>
+        <div class="callout callout-tip"><span class="callout-icon">💡</span><p>Use <code>startTransition</code> when you control the state update (event handlers). Use <code>useDeferredValue</code> when you receive a value from a parent and can't control when it's set.</p></div>`,
+        quiz: { q: "startTransition marks updates as…", opts: ["synchronous", "non-urgent / deferrable", "unmemoized", "server-side"], ans: 1 }
+      },
+      {
+        q: "Explain React 18 automatic batching.",
+        a: `<p>Before React 18, batching (grouping multiple state updates into a single re-render) only happened inside React event handlers. Updates inside <code>setTimeout</code>, Promises, or native event listeners triggered separate renders.</p>
+        <p>React 18 <strong>automatic batching</strong> batches all state updates everywhere by default — async code, setTimeout, Promises, and native events.</p>
+        <div class="code-block">
+<span class="cm">// React 17: 2 renders</span>
+<span class="fn">setTimeout</span>(() =&gt; {
+  <span class="fn">setCount</span>(c =&gt; c + 1); <span class="cm">// render 1</span>
+  <span class="fn">setFlag</span>(f =&gt; !f);     <span class="cm">// render 2</span>
+}, 1000);
+
+<span class="cm">// React 18: 1 render (batched automatically)</span>
+<span class="fn">setTimeout</span>(() =&gt; {
+  <span class="fn">setCount</span>(c =&gt; c + 1);
+  <span class="fn">setFlag</span>(f =&gt; !f);     <span class="cm">// both batched → 1 render</span>
+}, 1000);
+
+<span class="cm">// Opt out: flushSync</span>
+<span class="kw">import</span> { flushSync } <span class="kw">from</span> <span class="str">"react-dom"</span>;
+<span class="fn">flushSync</span>(() =&gt; <span class="fn">setCount</span>(c =&gt; c + 1)); <span class="cm">// force immediate render</span>
+</div>`
+      }
+    ]
+  },
+  {
+    id: "testing",
+    title: "Testing React",
+    category: "Quality",
+    diff: "inter",
+    desc: "React Testing Library, Jest, mocking, async tests, and testing best practices.",
+    tags: ["RTL", "Jest", "Mocking", "Integration Tests", "act()"],
+    questions: [
+      {
+        q: "What is React Testing Library and what does it test?",
+        a: `<p>React Testing Library (RTL) encourages testing components the way users interact with them — through the DOM, not implementation details. It queries elements by accessible roles, labels, and text.</p>
+        <div class="code-block">
+<span class="kw">import</span> { render, screen, fireEvent } <span class="kw">from</span> <span class="str">"@testing-library/react"</span>;
+
+test(<span class="str">"increments counter on click"</span>, () =&gt; {
+  <span class="fn">render</span>(<span class="tag-name">&lt;Counter /&gt;</span>);
+  
+  <span class="kw">const</span> <span class="var">btn</span> = screen.<span class="fn">getByRole</span>(<span class="str">"button"</span>, { name: <span class="str">/increment/i</span> });
+  <span class="fn">fireEvent</span>.<span class="fn">click</span>(btn);
+  
+  expect(screen.<span class="fn">getByText</span>(<span class="str">"Count: 1"</span>)).<span class="fn">toBeInTheDocument</span>();
+});
+
+<span class="cm">// Async test with waitFor</span>
+test(<span class="str">"loads and shows users"</span>, <span class="kw">async</span> () =&gt; {
+  <span class="fn">render</span>(<span class="tag-name">&lt;UserList /&gt;</span>);
+  <span class="kw">await</span> screen.<span class="fn">findByText</span>(<span class="str">"Alice"</span>); <span class="cm">// waits for async render</span>
+});
+</div>
+        <div class="callout callout-tip"><span class="callout-icon">💡</span><p>RTL's guiding principle: <em>"The more your tests resemble the way software is used, the more confidence they can give you."</em> Prefer <code>getByRole</code> and <code>getByLabelText</code> over <code>getByTestId</code>.</p></div>`
+      }
+    ]
+  }
+];
+
+// ===== QUIZ STATE =====
+let quizScores = { correct: 0, total: 0 };
+let answeredQuizzes = {};
+
+// ===== RENDER SIDEBAR =====
+function renderSidebar(activeId) {
+  const sidebar = document.getElementById("sidebar");
+  const categories = [...new Set(topics.map(t => t.category))];
+  let html = "";
+  for (const cat of categories) {
+    const catTopics = topics.filter(t => t.category === cat);
+    html += `<div class="sidebar-section">
+      <div class="sidebar-label">${cat}</div>`;
+    for (const topic of catTopics) {
+      const diffLabel = { basic: "Easy", inter: "Mid", adv: "Hard" }[topic.diff];
+      const diffClass = { basic: "diff-basic", inter: "diff-inter", adv: "diff-adv" }[topic.diff];
+      html += `<button class="topic-btn ${topic.id === activeId ? "active" : ""}" onclick="showTopic('${topic.id}')">
+        <span class="topic-dot"></span>
+        ${topic.title}
+        <span class="diff-badge ${diffClass}">${diffLabel}</span>
+      </button>`;
+    }
+    html += `</div>`;
+  }
+  sidebar.innerHTML = html;
+}
+
+// ===== RENDER MAIN =====
+function showTopic(id) {
+  const topic = topics.find(t => t.id === id);
+  if (!topic) return;
+  renderSidebar(id);
+  const main = document.getElementById("main");
+
+  const totalQs = topics.reduce((acc, t) => acc + t.questions.length, 0);
+  document.getElementById("stat-topics").textContent = topics.length;
+  document.getElementById("stat-qs").textContent = totalQs;
+  const pct = quizScores.total > 0 ? Math.round((quizScores.correct / quizScores.total) * 100) : 0;
+  document.getElementById("stat-score").textContent = pct + "%";
+
+  let questionsHtml = "";
+  topic.questions.forEach((item, i) => {
+    const qid = `${id}-${i}`;
+    let quizHtml = "";
+    if (item.quiz) {
+      const answered = answeredQuizzes[qid];
+      quizHtml = `<div class="section-divider"></div>
+      <div class="quiz-wrap">
+        <div class="quiz-q">🎯 Quick Check: ${item.quiz.q}</div>
+        <div class="quiz-opts">
+          ${item.quiz.opts.map((opt, oi) => {
+            let cls = "";
+            if (answered !== undefined) {
+              if (oi === item.quiz.ans) cls = "correct";
+              else if (oi === answered && answered !== item.quiz.ans) cls = "wrong";
+            }
+            return `<button class="quiz-opt ${cls}" onclick="answerQuiz('${qid}', ${oi}, ${item.quiz.ans})" ${answered !== undefined ? "disabled" : ""}>${opt}</button>`;
+          }).join("")}
+        </div>
+        <div class="quiz-feedback ${answered !== undefined ? "show" : ""} ${answered === item.quiz.ans ? "correct" : "wrong"}" id="qf-${qid}">
+          ${answered !== undefined ? (answered === item.quiz.ans ? "✅ Correct!" : `❌ The correct answer is: "${item.quiz.opts[item.quiz.ans]}"`) : ""}
+        </div>
+      </div>`;
+    }
+
+    questionsHtml += `<div class="qa-card" id="qac-${qid}">
+      <div class="qa-question" onclick="toggleCard('${qid}')">
+        <span class="q-num">Q${i + 1}</span>
+        <span class="q-text">${item.q}</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="qa-answer">
+        <div class="answer-section">${item.a}${quizHtml}</div>
+      </div>
+    </div>`;
+  });
+
+  main.innerHTML = `
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search questions across all topics…" oninput="handleSearch(this.value)" />
+    </div>
+    <div class="topic-header">
+      <div class="topic-category">⚛ ${topic.category}</div>
+      <div class="topic-title">${topic.title}</div>
+      <div class="topic-desc">${topic.desc}</div>
+      <div class="tag-row">${topic.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+    </div>
+    <div id="questions-container">${questionsHtml}</div>
+  `;
+}
+
+// ===== TOGGLE CARD =====
+function toggleCard(qid) {
+  const card = document.getElementById(`qac-${qid}`);
+  card.classList.toggle("open");
+}
+
+// ===== QUIZ ANSWER =====
+function answerQuiz(qid, chosen, correct) {
+  if (answeredQuizzes[qid] !== undefined) return;
+  answeredQuizzes[qid] = chosen;
+  quizScores.total++;
+  if (chosen === correct) quizScores.correct++;
+
+  const pct = Math.round((quizScores.correct / quizScores.total) * 100);
+  document.getElementById("stat-score").textContent = pct + "%";
+
+  const opts = document.querySelectorAll(`#qac-${qid} .quiz-opt`);
+  opts.forEach((btn, i) => {
+    if (i === correct) btn.classList.add("correct");
+    else if (i === chosen && chosen !== correct) btn.classList.add("wrong");
+    btn.disabled = true;
+  });
+
+  const fb = document.getElementById(`qf-${qid}`);
+  if (fb) {
+    fb.classList.add("show");
+    fb.classList.add(chosen === correct ? "correct" : "wrong");
+    fb.textContent = chosen === correct ? "✅ Correct!" : `❌ The correct answer is: "${document.querySelectorAll(`#qac-${qid} .quiz-opt`)[correct].textContent}"`;
+  }
+}
+
+// ===== SEARCH =====
+function handleSearch(query) {
+  const q = query.trim().toLowerCase();
+  const main = document.getElementById("main");
+  const container = document.getElementById("questions-container");
+  if (!container) return;
+
+  if (!q) {
+    const activeBtn = document.querySelector(".topic-btn.active");
+    if (activeBtn) showTopic(activeBtn.getAttribute("onclick").match(/'(.+?)'/)[1]);
+    return;
+  }
+
+  let results = [];
+  topics.forEach(topic => {
+    topic.questions.forEach((item, i) => {
+      if (item.q.toLowerCase().includes(q)) {
+        results.push({ topic, item, i });
+      }
+    });
+  });
+
+  if (results.length === 0) {
+    container.innerHTML = `<div class="no-results"><div class="nr-icon">🔎</div><p>No questions found for "<strong>${query}</strong>"</p></div>`;
+    return;
+  }
+
+  let html = `<div class="search-results-label">Found ${results.length} result${results.length !== 1 ? "s" : ""} for "${query}"</div>`;
+  results.forEach(({ topic, item, i }) => {
+    const qid = `search-${topic.id}-${i}`;
+    html += `<div class="qa-card" id="qac-${qid}">
+      <div class="qa-question" onclick="toggleCard('${qid}')">
+        <span class="q-num">${topic.title}</span>
+        <span class="q-text">${item.q}</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="qa-answer">
+        <div class="answer-section">${item.a}</div>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+// ===== INIT =====
+renderSidebar(topics[0].id);
+showTopic(topics[0].id);
+</script>
+</body>
+</html>
